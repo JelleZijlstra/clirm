@@ -281,6 +281,25 @@ def test_adt() -> None:
     assert txn.tags == (ADT(1),)
 
 
+def test_nullable_string_filters() -> None:
+    clirm_global = make_clirm(["CREATE TABLE taxon(id INTEGER PRIMARY KEY, name)"])
+
+    class Taxon(Model):
+        clirm = clirm_global
+        clirm_table_name = "taxon"
+
+        name = Field[str | None]()
+
+    Taxon.create(name="Urotrichus")
+    Taxon.create(name="Uropsilus")
+    Taxon.create(name="Neurotrichus")
+    Taxon.create(name=None)
+
+    assert Taxon.filter(Taxon.name.startswith("Uro")).count() == 2
+    assert Taxon.filter(Taxon.name.endswith("trichus")).count() == 2
+    assert Taxon.filter(Taxon.name % "Uro%trichus").count() == 1
+
+
 def test_in_and_contains() -> None:
     clirm_global = make_clirm(
         ["CREATE TABLE taxon(id INTEGER PRIMARY KEY, name NOT NULL)"]

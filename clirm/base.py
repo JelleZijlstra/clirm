@@ -573,16 +573,16 @@ class Field(Generic[T]):
     def __le__(self, other: T) -> Condition:
         return Comparison(self, "<=", other)
 
-    def __mod__(self: Field[str], other: str) -> Condition:
+    def __mod__(self: Field[str] | Field[str | None], other: str) -> Condition:
         return Comparison(self, "LIKE", other)
 
     def contains(self, other: T) -> Condition:
         return Comparison(self, "INSTR", other)
 
-    def startswith(self: Field[str], substring: str) -> Condition:
+    def startswith(self: Field[str] | Field[str | None], substring: str) -> Condition:
         return Comparison(self, "LIKE", substring + "%")
 
-    def endswith(self: Field[str], substring: str) -> Condition:
+    def endswith(self: Field[str] | Field[str | None], substring: str) -> Condition:
         return Comparison(self, "LIKE", "%" + substring)
 
     def is_in(self, other: Sequence[T]) -> Condition:
